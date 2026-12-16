@@ -1,0 +1,4 @@
+# pnpm no corre scripts de instalación salvo los que se aprueban acá.
+allowBuilds:
+  esbuild: true
+  electron-winstaller: false # solo hace falta para Windows

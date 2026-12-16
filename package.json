@@ -1,0 +1,51 @@
+{
+  "name": "copion",
+  "productName": "Copión",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Historial de portapapeles para macOS. Una app de Patio Apps.",
+  "author": "Patio Apps",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && node scripts/build-electron.mjs",
+    "dev": "pnpm build && electron .",
+    "test": "vitest run",
+    "dist:mac": "pnpm build && electron-builder --mac dmg --arm64"
+  },
+  "devDependencies": {
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/geist-sans": "^5.3.1",
+    "@fontsource/phudu": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "com.patioapps.copion",
+    "npmRebuild": false,
+    "files": ["dist/**", "dist-electron/**", "build/tray*.png"],
+    "directories": { "output": "release" },
+    "electronLanguages": ["es", "es_419", "en"],
+    "mac": {
+      "icon": "build/icon.png",
+      "executableName": "Copion",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.productivity",
+      "artifactName": "Copion-mac-${arch}.${ext}",
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSAppleEventsUsageDescription": "Copión lo usa para pegar el clip que elegís en la app donde estabas."
+      }
+    }
+  }
+}
