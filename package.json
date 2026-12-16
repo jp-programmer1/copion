@@ -1,6 +1,6 @@
 {
   "name": "copion",
-  "productName": "Copión",
+  "productName": "Copion",
   "version": "1.0.1",
   "private": true,
   "description": "Historial de portapapeles para macOS. Una app de Patio Apps.",
@@ -74,12 +74,12 @@
     ],
     "mac": {
       "icon": "build/icon.png",
-      "executableName": "Copion",
       "identity": "-",
       "hardenedRuntime": false,
       "category": "public.app-category.productivity",
       "artifactName": "Copion-mac-${arch}.${ext}",
       "extendInfo": {
+        "CFBundleDisplayName": "Copión",
         "LSUIElement": true,
         "NSAppleEventsUsageDescription": "Copión lo usa para pegar el clip que elegís en la app donde estabas."
       }
