@@ -217,7 +217,7 @@ app.setAboutPanelOptions({
   applicationName: 'Copión',
   applicationVersion: app.getVersion(),
   credits: 'Una app de Patio Apps — hecha en Mendoza.\npatioapps.com',
-  copyright: '© 2026 Patio Apps',
+  copyright: '© 2026 Juan Pablo Fernández (Patio Apps). Licencia GPL-3.0.',
 })
 
 app.on('second-instance', show)

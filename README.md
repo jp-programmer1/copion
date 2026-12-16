@@ -51,3 +51,14 @@ de caracteres. Una contraseña copiada desde una app que no la marca **sí** se 
 - `electron/history.ts` historial, búsqueda y límite (sin dependencias, con tests)
 - `electron/main.ts` ventana, atajo, barra de menú y pegado
 - `src/` interfaz en React
+
+## Licencia
+
+Copyright © 2026 Juan Pablo Fernández (Patio Apps).
+
+Copión es software libre bajo la [GNU General Public License v3.0](LICENSE). Podés usarlo,
+modificarlo y compartirlo. Si distribuís una versión, tenés que publicar su código bajo la
+misma licencia. Se ofrece sin garantía.
+
+Las tipografías Phudu, Geist y Geist Mono tienen su propia licencia (SIL Open Font License 1.1).
+La app instalada incluye los textos de las licencias en `Copion.app/Contents/Resources/licenses`.
