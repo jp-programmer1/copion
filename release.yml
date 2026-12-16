@@ -1,0 +1,74 @@
+name: Release
+
+# Compila el .dmg en un runner de macOS.
+# Se ejecuta a mano (workflow_dispatch) o al subir un tag vX.Y.Z.
+# Con un tag, además crea la Release de GitHub y le adjunta el instalador.
+# El nombre es fijo (sin versión) para que este link siempre baje la última:
+#   https://github.com/jp-programmer1/copion/releases/latest/download/Copion-mac-arm64.dmg
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::El tag es $GITHUB_REF_NAME pero package.json dice $version"
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build installer
+        # electron-builder no publica: lo hace el paso "Attach to GitHub Release".
+        run: pnpm run dist:mac --publish never
+
+      - name: Verify signature
+        # Sin una firma válida (aunque sea local), macOS no abre apps de Apple Silicon.
+        run: codesign --verify --deep --strict --verbose=2 release/mac-arm64/*.app
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Copion-mac-arm64
+          path: release/*.dmg
+          if-no-files-found: error
+
+      - name: Attach to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.dmg
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

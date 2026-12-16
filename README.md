@@ -2,6 +2,13 @@
 
 Historial de portapapeles para macOS. Una app de [Patio Apps](https://patioapps.com).
 
+## Descargar
+
+[**Bajar Copión para Mac**](https://github.com/jp-programmer1/copion/releases/latest/download/Copion-mac-arm64.dmg) (Apple Silicon)
+
+La app no está notarizada por Apple, así que la primera vez macOS la bloquea. Abrila una vez,
+andá a **Ajustes del Sistema → Privacidad y seguridad** y tocá **Abrir de todos modos**.
+
 ## Correr
 
 ```bash
@@ -10,6 +17,16 @@ pnpm dev        # compila y abre
 pnpm test       # lógica del historial
 pnpm dist:mac   # genera release/Copion-mac-arm64.dmg
 ```
+
+## Publicar una versión
+
+```bash
+npm version patch   # o minor, major, o un número: 1.0.0
+git push --follow-tags
+```
+
+`npm version` actualiza `package.json`, hace el commit y crea el tag. Al subirlo, GitHub Actions
+compila el `.dmg` y lo adjunta a la Release.
 
 ## Atajos
 
