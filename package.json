@@ -1,7 +1,7 @@
 {
   "name": "copion",
   "productName": "Copión",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Historial de portapapeles para macOS. Una app de Patio Apps.",
   "author": "Juan Pablo Fernández",
@@ -33,17 +33,45 @@
   "build": {
     "appId": "com.patioapps.copion",
     "npmRebuild": false,
-    "files": ["dist/**", "dist-electron/**", "build/tray*.png"],
-    "directories": { "output": "release" },
-    "extraResources": [
-      { "from": "LICENSE", "to": "licenses/Copion.txt" },
-      { "from": "node_modules/@fontsource/phudu/LICENSE", "to": "licenses/Phudu.txt" },
-      { "from": "node_modules/@fontsource/geist-sans/LICENSE", "to": "licenses/Geist.txt" },
-      { "from": "node_modules/@fontsource/geist-mono/LICENSE", "to": "licenses/Geist-Mono.txt" },
-      { "from": "node_modules/react/LICENSE", "to": "licenses/React.txt" },
-      { "from": "node_modules/electron/LICENSE", "to": "licenses/Electron.txt" }
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "build/tray*.png"
     ],
-    "electronLanguages": ["es", "es_419", "en"],
+    "directories": {
+      "output": "release"
+    },
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "licenses/Copion.txt"
+      },
+      {
+        "from": "node_modules/@fontsource/phudu/LICENSE",
+        "to": "licenses/Phudu.txt"
+      },
+      {
+        "from": "node_modules/@fontsource/geist-sans/LICENSE",
+        "to": "licenses/Geist.txt"
+      },
+      {
+        "from": "node_modules/@fontsource/geist-mono/LICENSE",
+        "to": "licenses/Geist-Mono.txt"
+      },
+      {
+        "from": "node_modules/react/LICENSE",
+        "to": "licenses/React.txt"
+      },
+      {
+        "from": "node_modules/electron/LICENSE",
+        "to": "licenses/Electron.txt"
+      }
+    ],
+    "electronLanguages": [
+      "es",
+      "es_419",
+      "en"
+    ],
     "mac": {
       "icon": "build/icon.png",
       "executableName": "Copion",
