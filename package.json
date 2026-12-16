@@ -1,7 +1,7 @@
 {
   "name": "copion",
   "productName": "Copión",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Historial de portapapeles para macOS. Una app de Patio Apps.",
   "author": "Juan Pablo Fernández",
