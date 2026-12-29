@@ -68,14 +68,17 @@ de caracteres. Una contraseña copiada desde una app que no la marca **sí** se 
 - `electron/history.ts` historial, búsqueda y límite (sin dependencias, con tests)
 - `electron/main.ts` ventana, atajo, barra de menú y pegado
 - `src/` interfaz en React
+- `src/patio-ui/` base visual de Patio Apps (Patio UI): se copia entera y no se edita
+- `build/icon-glyph.svg` dibujo del que salen `icon.png`, `trayTemplate.png` y `src/Mark.tsx`
 
 ## Licencia
 
 Copyright © 2026 Juan Pablo Fernández (Patio Apps).
+Interfaz adaptada a Patio UI en diciembre de 2026.
 
 Copión es software libre bajo la [GNU General Public License v3.0](LICENSE). Podés usarlo,
 modificarlo y compartirlo. Si distribuís una versión, tenés que publicar su código bajo la
 misma licencia. Se ofrece sin garantía.
 
-Las tipografías Phudu, Geist y Geist Mono tienen su propia licencia (SIL Open Font License 1.1).
+La tipografía Inter (SIL Open Font License 1.1) y los íconos de Lucide (ISC) tienen su propia licencia.
 La app instalada incluye los textos de las licencias en `Copion.app/Contents/Resources/licenses`.

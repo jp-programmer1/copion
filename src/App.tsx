@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  ArrowUpRight, ClipboardList, CornerDownLeft, Layers, Pause, Pin, Search, SearchX, Settings, X, type LucideIcon,
+} from 'lucide-react'
 import type { AppState, ClipView, Filter, QueryResult, UseMode } from '../shared/types'
 import { ago, title } from './format'
+import { KIND_ICON } from './Kind'
+import { Mark } from './Mark'
+import { AppIcon } from './patio-ui/react/app-icon'
+import { Badge, Button, Empty, IconButton } from './patio-ui/react/base'
+import { dismissToast, toast, Toaster } from './patio-ui/react/overlays'
 import { Preview } from './Preview'
 import { SettingsDialog } from './SettingsDialog'
 
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Todo' },
-  { id: 'text', label: 'Texto' },
-  { id: 'link', label: 'Links' },
-  { id: 'image', label: 'Imágenes' },
-  { id: 'color', label: 'Colores' },
-  { id: 'pinned', label: 'Fijados' },
+const FILTERS: { id: Filter; label: string; Icon: LucideIcon }[] = [
+  { id: 'all', label: 'Todo', Icon: Layers },
+  { id: 'text', label: 'Texto', Icon: KIND_ICON.text },
+  { id: 'link', label: 'Links', Icon: KIND_ICON.link },
+  { id: 'image', label: 'Imágenes', Icon: KIND_ICON.image },
+  { id: 'color', label: 'Colores', Icon: KIND_ICON.color },
+  { id: 'pinned', label: 'Fijados', Icon: Pin },
 ]
 
 export function App() {
@@ -20,10 +28,10 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [state, setState] = useState<AppState | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [toast, setToast] = useState('')
   const search = useRef<HTMLInputElement>(null)
   const request = useRef(0)
   const lastIndex = useRef(0)
+  const lastToast = useRef(0)
 
   const clips = result?.clips ?? []
   // Si el clip elegido ya no está (se borró), queda elegido el que ocupó su lugar.
@@ -52,7 +60,7 @@ export function App() {
     const refresh = () => void window.patio.state().then(setState)
     refresh()
     const offShow = window.patio.onShow(() => {
-      setQ(''); setFilter('all'); setSettingsOpen(false); setToast(''); reset(); refresh()
+      setQ(''); setFilter('all'); setSettingsOpen(false); dismissToast(lastToast.current); reset(); refresh()
       search.current?.focus()
     })
     const offSettings = window.patio.onSettings(() => setSettingsOpen(true))
@@ -60,11 +68,13 @@ export function App() {
     return () => { offShow(); offSettings(); window.removeEventListener('focus', refresh) }
   }, [reset])
 
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(''), 1600)
-    return () => clearTimeout(t)
-  }, [toast])
+  // Al cerrar los ajustes, el foco vuelve al buscador.
+  useEffect(() => { if (!settingsOpen) search.current?.focus() }, [settingsOpen])
+
+  const say = useCallback((text: string, tone: 'ok' | 'danger' = 'ok') => {
+    dismissToast(lastToast.current)
+    lastToast.current = toast(text, { tone, ms: 1800 })
+  }, [])
 
   const pick = useCallback(async (clip: ClipView | undefined, mode: UseMode) => {
     if (!clip) return
@@ -72,17 +82,18 @@ export function App() {
       const done = await window.patio.use(clip.id, mode)
       if (done === 'copied') {
         reset()
-        setToast(mode === 'copy' ? 'Copiado.' : 'Copiado. Pegalo con ⌘V.')
+        say(mode === 'copy' ? 'Copiado' : 'Copiado. Pegalo con ⌘V')
       }
     } catch {
-      setToast('No se pudo copiar.')
+      say('No se pudo copiar', 'danger')
     }
-  }, [reset])
+  }, [reset, say])
 
   const move = (to: number) => {
     if (clips.length) setSelectedId(clips[Math.max(0, Math.min(clips.length - 1, to))].id)
   }
   const changeFilter = (f: Filter) => { setFilter(f); reset(); search.current?.focus() }
+  const clearSearch = () => { setQ(''); reset(); search.current?.focus() }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -90,7 +101,7 @@ export function App() {
       const cmd = e.metaKey || e.ctrlKey
       if (cmd && e.key === ',') { e.preventDefault(); setSettingsOpen((o) => !o); return }
       if (settingsOpen) {
-        if (e.key === 'Escape') { setSettingsOpen(false); search.current?.focus() }
+        if (e.key === 'Escape') setSettingsOpen(false)
         return
       }
       const el = search.current
@@ -122,67 +133,108 @@ export function App() {
 
   return (
     <div className="app">
+      <aside className="side">
+        <div className="pui-brand"><Mark />Copión</div>
+        <nav className="pui-nav" aria-label="Filtros">
+          {FILTERS.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className="pui-navitem pui-navitem--sm"
+              aria-current={filter === id || undefined}
+              onClick={() => changeFilter(id)}
+            >
+              <Icon aria-hidden />
+              <span className="pui-navitem__label">{label}</span>
+              <span className="pui-navitem__end">{result?.counts[id] ?? ''}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="side-foot">
+          <button type="button" className="pui-navitem pui-navitem--sm" onClick={() => setSettingsOpen(true)} title="Ajustes (⌘,)">
+            <Settings aria-hidden />
+            <span className="pui-navitem__label">Ajustes</span>
+            <kbd className="pui-kbd">⌘,</kbd>
+          </button>
+          <button type="button" className="pui-account" onClick={() => void window.patio.openPatio()}>
+            <AppIcon app="patio" size="sm" />
+            <span className="pui-account__body">
+              <span className="pui-account__sub">Parte de</span>
+              <span className="pui-account__name">Patio Apps</span>
+            </span>
+            <ArrowUpRight aria-hidden />
+          </button>
+        </div>
+      </aside>
+
       <header className="bar">
-        <div className="brand"><span>Patio</span><b>Copión</b></div>
-        <input
-          ref={search}
-          className="search"
-          autoFocus
-          spellCheck={false}
-          value={q}
-          onChange={(e) => { setQ(e.target.value); reset() }}
-          placeholder="Buscá en lo que copiaste"
-          aria-label="Buscar"
-        />
-        {state?.settings.paused && <span className="tag tag-orange">En pausa</span>}
-        <button className="bar-button" onClick={() => setSettingsOpen(true)} title="Ajustes (⌘,)">Ajustes</button>
+        <div className="pui-search">
+          <Search aria-hidden />
+          <input
+            ref={search}
+            className="pui-input pui-input--sm"
+            autoFocus
+            spellCheck={false}
+            value={q}
+            onChange={(e) => { setQ(e.target.value); reset() }}
+            placeholder="Buscá en lo que copiaste"
+            aria-label="Buscar"
+            aria-controls="historial"
+            aria-activedescendant={current && `clip-${current.id}`}
+          />
+          {q && (
+            <span className="pui-search__end">
+              <IconButton label="Borrar la búsqueda" size="sm" onClick={clearSearch}><X aria-hidden /></IconButton>
+            </span>
+          )}
+        </div>
+        {state?.settings.paused && <Badge tone="warn"><Pause aria-hidden />En pausa</Badge>}
       </header>
 
-      <nav className="side" aria-label="Filtros">
-        {FILTERS.map((f, i) => (
-          <button key={f.id} aria-pressed={filter === f.id} onClick={() => changeFilter(f.id)}>
-            <small>0{i + 1}</small>
-            <span>{f.label}</span>
-            <small>{result?.counts[f.id] ?? ''}</small>
-          </button>
-        ))}
-        <button className="patio-link" onClick={() => void window.patio.openPatio()}>
-          Parte de<b>Patio Apps ↗</b>
-        </button>
-      </nav>
-
-      <List clips={clips} index={index} onSelect={setSelectedId} onUse={(c) => pick(c, 'paste')} />
-
       {current ? (
-        <Preview
-          key={current.id}
-          clip={current}
-          canPaste={state?.canPaste ?? false}
-          onUse={(mode) => pick(current, mode)}
-        />
+        <>
+          <List clips={clips} index={index} onSelect={setSelectedId} onUse={(c) => pick(c, 'paste')} />
+          <Preview
+            key={current.id}
+            clip={current}
+            canPaste={state?.canPaste ?? false}
+            onUse={(mode) => pick(current, mode)}
+          />
+        </>
       ) : (
-        result && <Empty filtered={q !== '' || filter !== 'all'} />
+        result && (
+          <main className="nothing">
+            {q !== '' || filter !== 'all' ? (
+              <Empty
+                icon={<SearchX />}
+                title="Nada por acá"
+                actions={<Button variant="outline" onClick={() => { setQ(''); changeFilter('all') }}>Ver todo</Button>}
+              >
+                Probá con otra palabra o cambiá de filtro.
+              </Empty>
+            ) : (
+              <Empty icon={<ClipboardList />} title="Copiá algo y aparece acá">
+                Textos, links, colores e imágenes. Todo queda en tu Mac.
+              </Empty>
+            )}
+          </main>
+        )
       )}
 
       <footer className="keys">
-        <span><kbd>↩</kbd> {state?.canPaste ? 'Pegar' : 'Copiar'}</span>
-        <span><kbd>⇧↩</kbd> Sin formato</span>
-        <span><kbd>⌘1–9</kbd> Rápido</span>
-        <span><kbd>⌘P</kbd> Fijar</span>
-        <span><kbd>⌘D</kbd> Borrar</span>
-        <span><kbd>⌘[ ]</kbd> Filtro</span>
-        <span><kbd>Esc</kbd> Cerrar</span>
+        <span><kbd className="pui-kbd"><CornerDownLeft aria-label="Enter" /></kbd>{state?.canPaste ? 'Pegar' : 'Copiar'}</span>
+        <span><kbd className="pui-kbd">⇧<CornerDownLeft aria-label="Enter" /></kbd>Sin formato</span>
+        <span><kbd className="pui-kbd">⌘1–9</kbd>Rápido</span>
+        <span><kbd className="pui-kbd">⌘P</kbd>Fijar</span>
+        <span><kbd className="pui-kbd">⌘D</kbd>Borrar</span>
+        <span><kbd className="pui-kbd">⌘[ ]</kbd>Filtro</span>
+        <span><kbd className="pui-kbd">Esc</kbd>Cerrar</span>
       </footer>
 
       {settingsOpen && state && (
-        <SettingsDialog
-          state={state}
-          onState={setState}
-          onToast={setToast}
-          onClose={() => { setSettingsOpen(false); search.current?.focus() }}
-        />
+        <SettingsDialog state={state} onState={setState} onToast={say} onClose={() => setSettingsOpen(false)} />
       )}
-      <div className="toast-zone" role="status">{toast && <div className="toast">{toast}</div>}</div>
+      <Toaster />
     </div>
   )
 }
@@ -200,21 +252,27 @@ function List({ clips, index, onSelect, onUse }: {
   }, [id])
 
   return (
-    <div className="list" role="listbox" aria-label="Historial" ref={box}>
+    <div className="list" id="historial" role="listbox" aria-label="Historial" ref={box}>
       {clips.map((c, i) => (
         <div
           key={c.id}
+          id={`clip-${c.id}`}
           role="option"
           aria-selected={i === index}
-          className="row"
+          className="pui-row pui-row--link clip"
           onMouseDown={(e) => e.preventDefault()} // El foco se queda en el buscador.
           onClick={() => onSelect(c.id)}
           onDoubleClick={() => onUse(c)}
         >
           <Glyph clip={c} />
-          <span className="row-title">{title(c)}</span>
-          {c.pinned && <i className="pin" title="Fijado" />}
-          <small>{i < 9 ? `⌘${i + 1}` : ago(c.copiedAt)}</small>
+          <span className="pui-row__body">
+            <span className="clip-title">{title(c)}</span>
+            <span className="clip-sub">{[c.source, ago(c.copiedAt)].filter(Boolean).join(' · ')}</span>
+          </span>
+          <span className="pui-row__trail">
+            {c.pinned && <Pin className="clip-pin" aria-label="Fijado" />}
+            {i < 9 && <kbd className="pui-kbd">⌘{i + 1}</kbd>}
+          </span>
         </div>
       ))}
     </div>
@@ -223,25 +281,7 @@ function List({ clips, index, onSelect, onUse }: {
 
 function Glyph({ clip }: { clip: ClipView }) {
   if (clip.kind === 'image') return <img className="glyph" src={clip.thumb} alt="" />
-  if (clip.kind === 'color') return <i className="glyph" style={{ background: clip.text.trim() }} />
-  return <i className="glyph glyph-text">{clip.kind === 'link' ? '↗' : 'T'}</i>
-}
-
-function Empty({ filtered }: { filtered: boolean }) {
-  return (
-    <section className="empty">
-      {filtered ? (
-        <>
-          <h1>Nada por (acá).</h1>
-          <p>Probá con otra palabra o cambiá de filtro.</p>
-        </>
-      ) : (
-        <>
-          <span className="tag">Patio limpio</span>
-          <h1>Copiá algo & aparece (acá).</h1>
-          <p>Textos, links, colores e imágenes. Todo queda en tu Mac.</p>
-        </>
-      )}
-    </section>
-  )
+  if (clip.kind === 'color') return <i className="glyph glyph-color" style={{ '--color': clip.text.trim() } as React.CSSProperties} />
+  const Icon = KIND_ICON[clip.kind]
+  return <i className="glyph" data-tint={clip.kind === 'link' ? 2 : undefined}><Icon aria-hidden /></i>
 }

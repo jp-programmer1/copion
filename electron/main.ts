@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import {
-  app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell,
+  app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, screen, shell,
   systemPreferences, Tray,
 } from 'electron'
 import { LIMITS, SHORTCUTS, type AppState, type Filter, type Settings, type UseMode } from '../shared/types'
@@ -58,10 +58,13 @@ function onClipboard(change: Change) {
     .catch((err) => console.error('No pude guardar el clip:', err))
 }
 
+// Los fondos de Patio UI: se ven un instante, antes de que cargue la interfaz.
+const background = () => (nativeTheme.shouldUseDarkColors ? '#11140f' : '#ffffff')
+
 function createWindow() {
   win = new BrowserWindow({
-    width: 880,
-    height: 560,
+    width: 940,
+    height: 600,
     show: false,
     frame: false,
     resizable: false,
@@ -70,15 +73,15 @@ function createWindow() {
     minimizable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
-    roundedCorners: false,
     // Un panel recibe el teclado sin sacarle el foco a la app donde estabas.
     ...(isMac ? { type: 'panel' } : {}),
-    backgroundColor: '#0F1513',
+    backgroundColor: background(),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true },
   })
   if (isMac) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (e) => e.preventDefault())
+  nativeTheme.on('updated', () => win.setBackgroundColor(background()))
   win.on('blur', () => { if (!process.env.COPION_TEST) hide() })
   win.on('close', (e) => { if (!quitting) { e.preventDefault(); hide() } })
   void win.loadFile(path.join(__dirname, '../dist/index.html'))
@@ -128,7 +131,7 @@ function buildTray() {
     { label: 'Ajustes…', click: () => { show(); notify('settings') } },
     { type: 'separator' },
     { label: 'Acerca de Copión', click: () => { app.showAboutPanel() } },
-    { label: 'Patio Apps ↗', click: () => void shell.openExternal(PATIO_URL) },
+    { label: 'Ir a Patio Apps', click: () => void shell.openExternal(PATIO_URL) },
     { type: 'separator' },
     { label: 'Salir', click: () => app.quit() },
   ]))

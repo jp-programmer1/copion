@@ -14,9 +14,6 @@
     "dist:mac": "pnpm build && electron-builder --mac dmg --arm64"
   },
   "devDependencies": {
-    "@fontsource/geist-mono": "^5.3.1",
-    "@fontsource/geist-sans": "^5.3.1",
-    "@fontsource/phudu": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -24,6 +21,7 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
@@ -47,16 +45,12 @@
         "to": "licenses/Copion.txt"
       },
       {
-        "from": "node_modules/@fontsource/phudu/LICENSE",
-        "to": "licenses/Phudu.txt"
+        "from": "src/patio-ui/fonts/LICENCIA-Inter-OFL.txt",
+        "to": "licenses/Inter.txt"
       },
       {
-        "from": "node_modules/@fontsource/geist-sans/LICENSE",
-        "to": "licenses/Geist.txt"
-      },
-      {
-        "from": "node_modules/@fontsource/geist-mono/LICENSE",
-        "to": "licenses/Geist-Mono.txt"
+        "from": "node_modules/lucide-react/LICENSE",
+        "to": "licenses/Lucide.txt"
       },
       {
         "from": "node_modules/react/LICENSE",

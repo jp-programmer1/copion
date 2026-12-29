@@ -71,7 +71,7 @@ export interface CopionApi {
 export const SHORTCUTS = [
   { value: 'Command+Shift+V', label: '⇧⌘V' },
   { value: 'Control+Command+V', label: '⌃⌘V' },
-  { value: 'Alt+Space', label: '⌥ESPACIO' },
+  { value: 'Alt+Space', label: '⌥ Espacio' },
   { value: 'Alt+V', label: '⌥V' },
 ] as const
 
